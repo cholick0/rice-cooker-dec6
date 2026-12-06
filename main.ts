@@ -10,14 +10,21 @@ import { join } from "node:path";
 const ENTRY =
   "I clicked to Warm at 6 p.m. and held your rice for six hours; you came home and made instant noodles in front of me.";
 
-function main(): void {
-  const line = ENTRY.trim();
+function validate(line: string): void {
+  if (line.trim().length === 0) {
+    throw new Error("entry must not be only whitespace");
+  }
   if (line.length < 1 || line.length > 140) {
     throw new Error(`entry must be 1-140 characters, got ${line.length}`);
   }
-  if (line.includes("\n")) {
+  if (line.includes("\n") || line.includes("\r")) {
     throw new Error("entry must be a single line");
   }
+}
+
+function main(): void {
+  const line = ENTRY.trim();
+  validate(line);
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   writeFileSync(join(outDir, "entry.txt"), line + "\n", "utf8");
 }
